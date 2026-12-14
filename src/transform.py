@@ -103,29 +103,40 @@ def ancho_a_largo(paquetes_destino):
       - Redondeá los valores a 2 decimales con round().
     """
     filas = []
+    omitidas = 0
 
-    # TODO 1 --------------------------------------------------------------
-    # Recorré cada paquete, y dentro de cada uno cada fila de 'data'.
-    #
-    # Pistas:
-    #   - Para separar fecha y valores:   fecha = fila_cruda[0]
-    #                                     valores = fila_cruda[1:]
-    #   - Para saber en qué posición está el total:
-    #                                     columnas.index(CLAVE_TOTAL)
-    #   - Para recorrer nombre y posición a la vez:
-    #                                     for i, nombre in enumerate(columnas)
-    #   - Usá extraer_anio() para el año.
-    #
-    # Estructura sugerida (bucles anidados, como en la Clase 3):
-    #   for paquete in paquetes_destino:
-    #       ... leer provincia y orden_columnas ...
-    #       for fila_cruda in paquete["data"]:
-    #           ... calcular anio y total ...
-    #           for posicion, nombre in enumerate(columnas):
-    #               ... saltear el total y los None, y hacer filas.append({...})
-    raise NotImplementedError("TODO 1: implementá ancho_a_largo()")
-    # ---------------------------------------------------------------------
+    for paquete in paquetes_destino:
+        provincia = paquete["provincia"]
+        columnas = paquete["orden_columnas"]
+        posicion_total = columnas.index(CLAVE_TOTAL)
 
+        for fila_cruda in paquete["data"]:
+            anio = extraer_anio(fila_cruda[0])
+            valores = fila_cruda[1:]
+            total = valores[posicion_total]
+            # El total puede venir nulo: se conserva como None para que
+            # calcular_participacion() lo trate sin inventar un cero.
+            total_redondeado = round(total, 2) if total is not None else None
+
+            for posicion, destino in enumerate(columnas):
+                valor = valores[posicion]
+                # El total provincial es un agregado, no un país de destino.
+                if destino == CLAVE_TOTAL:
+                    continue
+                # Un dato no publicado por el INDEC no se imputa: se omite.
+                if valor is None:
+                    omitidas += 1
+                    continue
+                filas.append({
+                    "anio": anio,
+                    "provincia": provincia,
+                    "destino": destino,
+                    "valor_musd": round(valor, 2),
+                    "total_provincia_musd": total_redondeado,
+                })
+
+    if omitidas:
+        logging.warning("  ancho_a_largo: %s observaciones nulas omitidas", omitidas)
     logging.info("  ancho_a_largo: %s filas", len(filas))
     return filas
 
