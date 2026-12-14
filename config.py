@@ -171,6 +171,8 @@ RUBRO_PRIMARIOS = "Productos primarios"
 # PARÁMETROS DE NEGOCIO
 # ----------------------------------------------------------------------
 TOP_N = 3          # cuántos destinos se marcan como 'es_top3'
+# Agregados que no son un país: se excluyen del ranking de destinos
+DESTINOS_SIN_RANKING = {"Resto"}
 ANIO_MINIMO = 1993
 ANIO_MAXIMO = 2024
 

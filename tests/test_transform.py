@@ -174,6 +174,18 @@ class TestPropios(unittest.TestCase):
         self.assertTrue(por_destino["Brasil"]["es_top3"])
         self.assertFalse(por_destino["Italia"]["es_top3"])
 
+    def test_resto_fuera_del_ranking(self):
+        """'Resto' es un agregado: no compite en el ranking aunque sea mayor."""
+        filas = [
+            {"provincia": "Chaco", "anio": 2024, "destino": "Resto", "valor_musd": 193.75},
+            {"provincia": "Chaco", "anio": 2024, "destino": "China", "valor_musd": 110.93},
+        ]
+        transform.agregar_ranking(filas)
+        por_destino = {f["destino"]: f for f in filas}
+        self.assertEqual(por_destino["China"]["ranking_destino"], 1)
+        self.assertIsNone(por_destino["Resto"]["ranking_destino"])
+        self.assertFalse(por_destino["Resto"]["es_top3"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

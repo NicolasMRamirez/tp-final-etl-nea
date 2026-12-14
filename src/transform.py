@@ -241,6 +241,8 @@ def agregar_ranking(filas, top_n=None):
 
     El ranking se calcula DENTRO de cada grupo (provincia, año): ser el
     destino #1 de Chaco en 2024 no dice nada sobre Misiones en 1998.
+    Los destinos de config.DESTINOS_SIN_RANKING (agregados como "Resto")
+    quedan con ranking_destino=None y es_top3=False.
 
     CONTRATO: modifica y devuelve la misma lista de filas.
     """
@@ -249,6 +251,12 @@ def agregar_ranking(filas, top_n=None):
 
     grupos = {}
     for fila in filas:
+        # "Resto" agrupa a todos los países no desagregados: no es un
+        # destino comparable, así que queda fuera del ranking.
+        if fila["destino"] in config.DESTINOS_SIN_RANKING:
+            fila["ranking_destino"] = None
+            fila["es_top3"] = False
+            continue
         grupos.setdefault((fila["provincia"], fila["anio"]), []).append(fila)
 
     for grupo in grupos.values():
@@ -352,7 +360,10 @@ def transformar(datos_crudos):
     indice = construir_indice_rubros(datos_crudos["rubro"])
     filas = unir_con_rubros(filas, indice)
 
-    filas.sort(key=lambda f: (f["provincia"], f["anio"], f["ranking_destino"]))
+    # Las filas sin ranking ("Resto") van al final de cada provincia y año.
+    filas.sort(key=lambda f: (f["provincia"], f["anio"],
+                              f["ranking_destino"] is None,
+                              f["ranking_destino"] or 0))
     filas = ordenar_columnas(filas)
 
     logging.info("TRANSFORM OK: %s filas x %s columnas", len(filas), len(COLUMNAS))
