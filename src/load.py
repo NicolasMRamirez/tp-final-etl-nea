@@ -71,11 +71,14 @@ def chequear_rangos(filas):
     Un valor negativo o mayor a config.VALOR_MAXIMO_RAZONABLE es
     sospechoso: no existen exportaciones negativas.
     """
-    # TODO 10 -------------------------------------------------------------
-    # Pista: una comprensión de lista con la condición al final te da
-    # directamente las filas fuera de rango; después mirás cuántas son.
-    raise NotImplementedError("TODO 10: implementá chequear_rangos()")
-    # ---------------------------------------------------------------------
+    maximo = config.VALOR_MAXIMO_RAZONABLE
+    fuera_de_rango = [
+        f for f in filas
+        if f["valor_musd"] is None or not 0 <= f["valor_musd"] <= maximo
+    ]
+    ok = len(fuera_de_rango) == 0
+    return ok, (f"rangos: {len(fuera_de_rango)} valores fuera de "
+                f"[0, {maximo}] millones de USD")
 
 
 def chequear_cobertura(filas):
