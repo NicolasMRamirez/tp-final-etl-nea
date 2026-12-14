@@ -164,6 +164,9 @@ REGIONES = {
 }
 REGION_POR_DEFECTO = "Otros"
 
+# Rubro cuya participación se informa en pp_participacion_pct
+RUBRO_PRIMARIOS = "Productos primarios"
+
 # ----------------------------------------------------------------------
 # PARÁMETROS DE NEGOCIO
 # ----------------------------------------------------------------------

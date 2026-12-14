@@ -284,13 +284,28 @@ def construir_indice_rubros(paquetes_rubro):
     """
     indice = {}
 
-    # TODO 8a -------------------------------------------------------------
-    # Pistas:
-    #   - Para el rubro con mayor valor:  max(dic, key=dic.get)
-    #   - El total del año es la suma de los 4 rubros: sum(dic.values())
-    #   - Descartá los valores None antes de sumar.
-    raise NotImplementedError("TODO 8a: implementá construir_indice_rubros()")
-    # ---------------------------------------------------------------------
+    for paquete in paquetes_rubro:
+        provincia = paquete["provincia"]
+        rubros = paquete["orden_columnas"]
+
+        for fila_cruda in paquete["data"]:
+            anio = extraer_anio(fila_cruda[0])
+            # Solo se consideran los rubros con dato publicado ese año.
+            valores_por_rubro = {
+                rubro: valor
+                for rubro, valor in zip(rubros, fila_cruda[1:])
+                if valor is not None
+            }
+            if not valores_por_rubro:
+                continue  # sin datos: el LEFT JOIN dejará la fila en None
+
+            total_anual = sum(valores_por_rubro.values())
+            indice[(provincia, anio)] = {
+                "rubro_principal": max(valores_por_rubro, key=valores_por_rubro.get),
+                "pp_participacion_pct": calcular_participacion(
+                    valores_por_rubro.get(config.RUBRO_PRIMARIOS), total_anual
+                ),
+            }
 
     logging.info("  índice de rubros: %s claves (provincia, año)", len(indice))
     return indice
@@ -304,11 +319,12 @@ def unir_con_rubros(filas, indice_rubros):
 
     CONTRATO: modifica y devuelve la misma lista de filas.
     """
-    # TODO 8b -------------------------------------------------------------
-    # Para cada fila, buscá indice_rubros.get((provincia, anio)) y asigná
-    # 'rubro_principal' y 'pp_participacion_pct'. Si no hay match, None.
-    raise NotImplementedError("TODO 8b: implementá unir_con_rubros()")
-    # ---------------------------------------------------------------------
+    sin_match = {"rubro_principal": None, "pp_participacion_pct": None}
+    for fila in filas:
+        datos_rubro = indice_rubros.get((fila["provincia"], fila["anio"]), sin_match)
+        fila["rubro_principal"] = datos_rubro["rubro_principal"]
+        fila["pp_participacion_pct"] = datos_rubro["pp_participacion_pct"]
+    return filas
 
 
 # ======================================================================
