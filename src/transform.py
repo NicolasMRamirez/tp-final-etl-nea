@@ -203,9 +203,11 @@ def calcular_variacion(actual, anterior):
 
     Devolvé None si 'anterior' es None o cero. Redondeá a 2 decimales.
     """
-    # TODO 5 --------------------------------------------------------------
-    raise NotImplementedError("TODO 5: implementá calcular_variacion()")
-    # ---------------------------------------------------------------------
+    # Sin base de comparación (serie que empieza o base nula) la variación
+    # no está definida: se devuelve None en lugar de un valor engañoso.
+    if actual is None or not anterior:
+        return None
+    return round((actual - anterior) / anterior * 100, 2)
 
 
 def agregar_variacion_interanual(filas):
