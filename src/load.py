@@ -166,15 +166,39 @@ def construir_resumen(filas, detalle_checks):
         valor_musd         (dict) {"minimo":…, "maximo":…, "promedio":…}
         quality_checks     (list) el detalle_checks que recibís
     """
-    # TODO 11 -------------------------------------------------------------
-    # Pistas:
-    #   - Para la lista de valores: [f["valor_musd"] for f in filas]
-    #   - min(), max() y sum()/len() ya los conocés.
-    #   - Para provincias únicas y ordenadas: sorted({f["provincia"] for f in filas})
-    #   - Para la fecha: datetime.now().strftime("%Y-%m-%d %H:%M")
-    #   - Podés agregar más claves si querés (suma puntos en la rúbrica).
-    raise NotImplementedError("TODO 11: implementá construir_resumen()")
-    # ---------------------------------------------------------------------
+    valores = [f["valor_musd"] for f in filas]
+    anios = [f["anio"] for f in filas]
+    provincias = sorted({f["provincia"] for f in filas})
+
+    # Exportaciones acumuladas del período por provincia: da una primera
+    # idea de escala sin tener que abrir el CSV.
+    acumulado_por_provincia = {
+        provincia: round(sum(f["valor_musd"] for f in filas
+                             if f["provincia"] == provincia), 2)
+        for provincia in provincias
+    }
+
+    return {
+        "dataset": "Exportaciones del NEA por provincia y país de destino",
+        "fuente": ("INDEC, vía API de Series de Tiempo de datos.gob.ar "
+                   "(datasets 357.1 y 350.1)"),
+        "unidad": "millones de dólares FOB",
+        "generado": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "filas": len(filas),
+        "columnas": len(COLUMNAS),
+        "periodo": {
+            "desde": min(anios) if anios else None,
+            "hasta": max(anios) if anios else None,
+        },
+        "provincias": provincias,
+        "valor_musd": {
+            "minimo": min(valores) if valores else None,
+            "maximo": max(valores) if valores else None,
+            "promedio": round(sum(valores) / len(valores), 2) if valores else None,
+        },
+        "acumulado_por_provincia_musd": acumulado_por_provincia,
+        "quality_checks": detalle_checks,
+    }
 
 
 def guardar_resumen(resumen, carpeta=None, nombre=None):
