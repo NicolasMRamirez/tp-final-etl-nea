@@ -247,16 +247,19 @@ def agregar_ranking(filas, top_n=None):
     if top_n is None:
         top_n = config.TOP_N
 
-    # TODO 7 --------------------------------------------------------------
-    # Estrategia sugerida:
-    #   1. Agrupá las filas en un dict cuya clave sea (provincia, anio).
-    #      Pista: dict.setdefault(clave, []).append(fila)
-    #   2. Para cada grupo, ordenalo por valor_musd de mayor a menor:
-    #      sorted(grupo, key=lambda f: f["valor_musd"], reverse=True)
-    #   3. Recorré el grupo ordenado con enumerate(..., start=1) y asigná
-    #      'ranking_destino' y 'es_top3' (un booleano: posición <= top_n).
-    raise NotImplementedError("TODO 7: implementá agregar_ranking()")
-    # ---------------------------------------------------------------------
+    grupos = {}
+    for fila in filas:
+        grupos.setdefault((fila["provincia"], fila["anio"]), []).append(fila)
+
+    for grupo in grupos.values():
+        # Orden descendente por valor; ante un empate se desempata por
+        # nombre de destino para que el ranking sea determinístico y el
+        # CSV quede idéntico entre corridas (idempotencia).
+        ordenado = sorted(grupo, key=lambda f: (-f["valor_musd"], f["destino"]))
+        for posicion, fila in enumerate(ordenado, start=1):
+            fila["ranking_destino"] = posicion
+            fila["es_top3"] = posicion <= top_n
+    return filas
 
 
 # ======================================================================
