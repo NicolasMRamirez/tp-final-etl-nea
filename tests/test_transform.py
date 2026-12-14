@@ -153,13 +153,26 @@ class TestPropios(unittest.TestCase):
     - ¿calcular_decada() funciona con un año de otra década, como 2010?
     """
 
-    @unittest.skip("TODO 13: quitá este skip y escribí el test")
     def test_lista_vacia(self):
-        self.fail("Escribí este test")
+        """Sin paquetes de entrada, ancho_a_largo() devuelve [] sin romper."""
+        self.assertEqual(transform.ancho_a_largo([]), [])
 
-    @unittest.skip("TODO 13: quitá este skip y escribí el test")
     def test_a_eleccion(self):
-        self.fail("Escribí este test")
+        """Ante un empate en valor_musd, el ranking es determinístico:
+        desempata por nombre de destino, así dos corridas dan el mismo CSV.
+        """
+        filas = [
+            {"provincia": "Chaco", "anio": 2024, "destino": "Italia", "valor_musd": 20.0},
+            {"provincia": "Chaco", "anio": 2024, "destino": "Brasil", "valor_musd": 20.0},
+            {"provincia": "Chaco", "anio": 2024, "destino": "China", "valor_musd": 5.0},
+        ]
+        transform.agregar_ranking(filas, top_n=1)
+        por_destino = {f["destino"]: f for f in filas}
+        self.assertEqual(por_destino["Brasil"]["ranking_destino"], 1)
+        self.assertEqual(por_destino["Italia"]["ranking_destino"], 2)
+        self.assertEqual(por_destino["China"]["ranking_destino"], 3)
+        self.assertTrue(por_destino["Brasil"]["es_top3"])
+        self.assertFalse(por_destino["Italia"]["es_top3"])
 
 
 if __name__ == "__main__":
